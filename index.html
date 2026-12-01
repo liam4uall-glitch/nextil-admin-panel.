@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nextIL | Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#26334d;--muted:#91a0bb;--text:#f4f7ff;--blue:#6578ff;--green:#35c98b;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1c2b54 0,transparent 35%),var(--bg);color:var(--text);font-family:Heebo,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:white;font-weight:700}button.secondary{background:#26334d}button.danger{background:#a9344c}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1200px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#7384ff,#3949bd);display:grid;place-items:center;font-weight:900;font-size:21px}.brand h1{font-size:21px;margin:0}.brand small{color:var(--muted)}
+.pill{border:1px solid var(--line);padding:7px 12px;border-radius:99px;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.side,.card{background:#111a2cdd;border:1px solid var(--line);border-radius:18px}.side{padding:12px;height:max-content;position:sticky;top:18px}.nav{display:flex;flex-direction:column;gap:6px}.nav button{text-align:right;background:transparent;color:#b7c4dc}.nav button.active,.nav button:hover{background:#253251;color:white}
+main{min-width:0}.heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.heading h2{margin:0;font-size:27px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:18px;margin-bottom:14px}.stat{font-size:32px;font-weight:800;margin-top:5px}.label{font-size:13px;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;padding:11px 12px;border-radius:11px;background:#0b1323;color:white;border:1px solid var(--line);outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:12px;background:#202d49;color:#cbd7ef;margin:12px 0}.error{background:#462234;color:#ffd7df}.success{background:#173b32;color:#c5ffe8}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.scroll{overflow:auto}
+#login{max-width:440px;margin:10vh auto;text-align:center;padding:34px}.big{font-size:30px;font-weight:800;margin:10px 0}.desc{color:var(--muted);line-height:1.7;margin-bottom:24px}
+@media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.side{position:static}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.nav button{text-align:center;padding:9px 5px;font-size:12px}.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.top{align-items:flex-start}.heading h2{font-size:23px}}
+</style></head>
+<body>
+<div id="login" class="card">
+  <div class="logo" style="margin:auto">n</div><div class="big">nextIL</div>
+  <div class="desc">לוח הבקרה לניהול שרת Discord שלך.<br>הכניסה מוגבלת לחברי שרת nextIL עם רול OWNER בלבד.</div>
+  <button onclick="location.href='/auth/login'">התחברות עם Discord</button>
+  <div id="loginMsg" class="notice hidden"></div>
+</div>
+<div id="app" class="wrap hidden">
+ <header class="top"><div class="brand"><div class="logo">n</div><div><h1>nextIL</h1><small>ADMIN CONTROL CENTER</small></div></div><div class="actions"><span class="pill" id="who">מחובר</span><button class="secondary" onclick="logout()">יציאה</button></div></header>
+ <div class="layout">
+  <aside class="side"><nav class="nav">
+   <button class="active" data-page="home" onclick="page('home',this)">סקירה כללית</button>
+   <button data-page="members" onclick="page('members',this)">משתמשים</button>
+   <button data-page="moderation" onclick="page('moderation',this)">ענישה ואזהרות</button>
+   <button data-page="levels" onclick="page('levels',this)">רמות</button>
+   <button data-page="roles" onclick="page('roles',this)">ניהול רולים</button>
+   <button data-page="server" onclick="page('server',this)">ניהול שרת</button>
+   <button data-page="audit" onclick="page('audit',this)">יומן פעולות</button>
+  </nav></aside>
+  <main>
+   <section id="home" class="view"><div class="heading"><div><div class="muted">ברוך הבא למערכת</div><h2>סקירה כללית</h2></div><span class="pill">OWNER ONLY</span></div>
+    <div class="grid"><div class="card"><div class="label">חברי שרת</div><div class="stat" id="membersCount">—</div></div><div class="card"><div class="label">אזהרות פעילות</div><div class="stat" id="warnCount">—</div></div><div class="card"><div class="label">מצב הבוט</div><div class="stat" style="font-size:21px" id="botStatus">—</div></div></div>
+    <div class="card"><b>קיצורי דרך</b><p class="muted">בחר פעולה מהתפריט. כל פעולה נבדקת שוב מול Discord בצד השרת.</p><div class="actions"><button onclick="page('members')">ניהול משתמשים</button><button class="secondary" onclick="page('server')">הגדרות שרת</button></div></div>
+   </section>
+   <section id="members" class="view hidden"><div class="heading"><h2>משתמשים</h2></div><div class="card"><div class="row"><div class="field"><label>חיפוש לפי שם או ID</label><input id="memberSearch" placeholder="חיפוש משתמש..."></div><div class="field" style="justify-content:end"><button onclick="loadMembers()">חפש</button></div></div><div class="scroll"><table><thead><tr><th>משתמש</th><th>ID</th><th>פעולה</th></tr></thead><tbody id="memberRows"></tbody></table></div></div></section>
+   <section id="moderation" class="view hidden"><div class="heading"><h2>ענישה ואזהרות</h2></div><div class="card"><div class="row"><div class="field"><label>Discord User ID</label><input id="modUser" placeholder="מזהה משתמש"></div><div class="field"><label>סיבה</label><input id="modReason" placeholder="סיבת הפעולה"></div></div><div class="actions"><button onclick="action('kick')">Kick</button><button class="danger" onclick="action('ban')">Ban</button><button class="secondary" onclick="addWarn()">מתן Warn</button><button class="secondary" onclick="showWarns()">הצג אזהרות</button></div><div id="warnList"></div></div></section>
+   <section id="levels" class="view hidden"><div class="heading"><h2>ניהול רמות</h2></div><div class="card"><div class="field"><label>Discord User ID</label><input id="levelUser" placeholder="מזהה משתמש"></div><div class="field"><label>רמה חדשה</label><input id="levelValue" type="number" min="0" max="10000" value="1"></div><button onclick="setLevel()">עדכן רמה</button><div class="notice">הרמות נשמרות במסד הנתונים של הפאנל. הן לא מסונכרנות אוטומטית עם בוט XP אחר.</div></div></section>
+   <section id="roles" class="view hidden"><div class="heading"><h2>ניהול רולים</h2></div><div class="card"><div class="field"><label>Discord User ID</label><input id="roleUser" placeholder="מזהה משתמש"></div><div class="field"><label>בחירת רול</label><select id="roleSelect"></select></div><div class="actions"><button onclick="changeRole('add')">תן רול</button><button class="danger" onclick="changeRole('remove')">הסר רול</button></div><div class="notice">רול OWNER מוגן ולא ניתן לשינוי דרך הפאנל.</div></div></section>
+   <section id="server" class="view hidden"><div class="heading"><h2>ניהול שרת</h2></div><div class="card"><b>מצב תחזוקה</b><p class="muted">חוסם שליחת הודעות ותגובות בערוצי טקסט ל־@everyone ושומר גיבוי של ההרשאות הקודמות לשחזור.</p><div class="actions"><button class="danger" onclick="maintenance(true)">הפעל מצב תחזוקה</button><button class="secondary" onclick="maintenance(false)">פתח את השרת</button></div><div class="notice">הפעולה אינה מוחקת ערוצים או משתמשים. בדוק שהרשאות הבוט מסודרות לפני הפעלה.</div></div></section>
+   <section id="audit" class="view hidden"><div class="heading"><h2>יומן פעולות</h2><button class="secondary" onclick="loadAudit()">רענן</button></div><div class="card scroll"><table><thead><tr><th>תאריך</th><th>מנהל</th><th>פעולה</th><th>משתמש</th><th>פרטים</th></tr></thead><tbody id="auditRows"></tbody></table></div></section>
+   <div id="toast" class="notice hidden"></div>
+  </main>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'הפעולה נכשלה');return d}
+function toast(s,err=false){$('toast').textContent=s;$('toast').className='notice '+(err?'error':'success');$('toast').classList.remove('hidden')}
+function page(name,btn){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(name==='members')loadMembers();if(name==='roles')loadRoles();if(name==='audit')loadAudit()}
+async function init(){if(new URLSearchParams(location.search).has('denied')){$('loginMsg').textContent='אין לך רול OWNER בשרת nextIL.';$('loginMsg').classList.remove('hidden')}
+try{const d=await api('/api/me');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=d.user.username+' · '+d.guild.name;const o=await api('/api/overview');$('membersCount').textContent=o.memberCount;$('warnCount').textContent=o.activeWarnings;$('botStatus').textContent='מחובר';}catch{}}
+async function logout(){await api('/auth/logout',{method:'POST'});location.reload()}
+async function loadMembers(){try{const q=encodeURIComponent($('memberSearch').value||'');const a=await api('/api/members?q='+q);$('memberRows').innerHTML=a.map(m=>`<tr><td>${esc(m.displayName)} ${m.isOwner?'🔒':''}</td><td>${m.id}</td><td><button class="secondary" onclick="fillUser('${m.id}')">בחר</button></td></tr>`).join('')||'<tr><td colspan="3">לא נמצאו משתמשים</td></tr>'}catch(e){toast(e.message,true)}}
+function fillUser(id){$('modUser').value=id;$('levelUser').value=id;$('roleUser').value=id;page('moderation')}
+async function action(kind){const userId=$('modUser').value,reason=$('modReason').value;if(!confirm(`לבצע ${kind.toUpperCase()} למשתמש ${userId}?`))return;try{await api('/api/'+kind,{method:'POST',body:JSON.stringify({userId,reason})});toast('הפעולה בוצעה בהצלחה')}catch(e){toast(e.message,true)}}
+async function addWarn(){try{await api('/api/warnings',{method:'POST',body:JSON.stringify({userId:$('modUser').value,reason:$('modReason').value})});toast('האזהרה נשמרה')}catch(e){toast(e.message,true)}}
+async function showWarns(){try{const a=await api('/api/warnings/'+$('modUser').value);$('warnList').innerHTML='<h3>אזהרות</h3>'+a.map(w=>`<div class="notice">${w.id} · ${esc(w.reason)} · ${w.active?'פעילה':'הוסרה'} ${w.active?`<button class="secondary" onclick="removeWarn(${w.id})">הסר</button>`:''}</div>`).join('')}catch(e){toast(e.message,true)}}
+async function removeWarn(id){try{await api('/api/warnings/'+id,{method:'DELETE'});showWarns();toast('האזהרה הוסרה')}catch(e){toast(e.message,true)}}
+async function setLevel(){try{await api('/api/levels',{method:'POST',body:JSON.stringify({userId:$('levelUser').value,level:Number($('levelValue').value)})});toast('הרמה עודכנה')}catch(e){toast(e.message,true)}}
+async function loadRoles(){try{const a=await api('/api/roles');$('roleSelect').innerHTML=a.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}catch(e){toast(e.message,true)}}
+async function changeRole(mode){try{await api('/api/roles',{method:'POST',body:JSON.stringify({userId:$('roleUser').value,roleId:$('roleSelect').value,mode})});toast('הרולים עודכנו')}catch(e){toast(e.message,true)}}
+async function maintenance(enabled){const msg=enabled?'להפעיל מצב תחזוקה ולחסום כתיבה בערוצי הטקסט?':'לשחזר את ההרשאות ולפתוח את השרת?';if(!confirm(msg))return;try{await api('/api/maintenance',{method:'POST',body:JSON.stringify({enabled})});toast(enabled?'מצב תחזוקה הופעל':'השרת נפתח וההרשאות שוחזרו')}catch(e){toast(e.message,true)}}
+async function loadAudit(){try{const a=await api('/api/audit');$('auditRows').innerHTML=a.map(x=>`<tr><td>${x.created_at}</td><td>${x.actor_id}</td><td>${esc(x.action)}</td><td>${x.target_id||''}</td><td>${esc(x.details||'')}</td></tr>`).join('')}catch(e){toast(e.message,true)}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+init();
+</script></body></html>
